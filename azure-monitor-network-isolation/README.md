@@ -21,16 +21,19 @@ Commands and portal labels can change between releases, so check each step again
 
 Applications reach Application Insights over a private endpoint, and the workspace is protected by a Network Security Perimeter. Diagnostic settings from Azure resources are not affected by either.
 
-```text
-Apps (App Service, Functions, VNet integrated)
-   --> private endpoint (AMPLS, 5 private DNS zones)
-        --> Application Insights (public access off)
-             --> Log Analytics workspace (Network Security Perimeter, allowed IPs)
+```mermaid
+flowchart LR
+    apps["Apps in the VNet<br/>App Service, Functions"] -->|telemetry| pe["Private endpoint<br/>AMPLS, 5 DNS zones"]
+    pe -->|private link| ai["App Insights<br/>public access off"]
+    ai -->|stores data| law["Log Analytics<br/>perimeter, allowed IPs"]
+    support["Support staff<br/>VPN or virtual desktop"] -->|App Insights blades| pe
+    azure["Azure resources<br/>diagnostic settings"] -->|secure channel| law
+    office["Office and VPN IPs<br/>inbound rules"] -->|allowed IPs| law
 
-Azure resources (diagnostic settings) --secure Microsoft channel--> Log Analytics workspace
-Office / VPN IP ranges --perimeter inbound rules--> Log Analytics workspace
-Support staff (VPN or virtual desktop) --> private endpoint --> Application Insights blades
+    style pe fill:#e8f0fe,stroke:#3b6fd4,stroke-width:2px
 ```
+
+Apps reach Application Insights only through the private endpoint. People read logs from the workspace, from allowed IPs; support staff use the Application Insights blades from inside the VNet.
 
 ## 3. Risk and impact analysis
 
